@@ -132,6 +132,38 @@ describe('portfolio smoke tests', () => {
     );
   });
 
+  it('keeps the Home Lab sticky and stage-driven on mobile', async () => {
+    const originalWidth = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: 390,
+    });
+
+    const { container } = render(<App />);
+    const practice = container.querySelector<HTMLElement>('#practice');
+    expect(practice).toBeInTheDocument();
+    expect(container.querySelector('[data-lab-mobile-sticky]')).toHaveClass(
+      'sticky',
+    );
+    Object.defineProperty(practice, 'offsetHeight', { value: 4320 });
+    Object.defineProperty(practice, 'getBoundingClientRect', {
+      configurable: true,
+      value: () => ({ top: -3000, bottom: 1320 }),
+    });
+
+    fireEvent.scroll(window);
+    await waitFor(() =>
+      expect(
+        container.querySelector('[data-lab-mobile-stage]'),
+      ).toHaveAttribute('data-lab-mobile-stage', '3'),
+    );
+
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: originalWidth,
+    });
+  });
+
   it('runs safe terminal commands', async () => {
     const user = userEvent.setup();
     render(<App />);

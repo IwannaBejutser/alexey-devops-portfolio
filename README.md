@@ -7,6 +7,8 @@ monitoring, containers and automation. The project combines a systems-inspired
 visual language with accessible interactions, responsive layouts and automated
 quality checks.
 
+**Live website:** [alexey-devops-portfolio.vercel.app](https://alexey-devops-portfolio.vercel.app/)
+
 > Персональное DevOps-портфолио на русском и английском языках. В проекте
 > представлены карта знаний, Linux Homelab, интерактивный терминал, резюме и
 > контактная информация.
@@ -135,14 +137,14 @@ Build command: npm run build
 Output directory: dist
 ```
 
-The current sitemap assumes the following GitHub Pages origin:
+Current production deployment:
 
 ```text
-https://iwannabejutser.github.io/
+https://alexey-devops-portfolio.vercel.app/
 ```
 
-If the project is published on another domain or under a repository subpath,
-update the URLs in `public/sitemap.xml` and `public/robots.txt` before release.
+If the project moves to a custom domain, update the URLs in `index.html`,
+`public/sitemap.xml` and `public/robots.txt` before release.
 
 ## Contact
 

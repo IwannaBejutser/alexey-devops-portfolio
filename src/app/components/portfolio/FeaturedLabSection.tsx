@@ -16,6 +16,39 @@ interface LabCopy {
   }>;
 }
 
+function StageProgress({
+  count,
+  stage,
+  progress,
+}: {
+  count: number;
+  stage: number;
+  progress: number;
+}) {
+  return (
+    <div className="relative flex items-center justify-between">
+      <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border" />
+      <motion.div
+        className="absolute left-0 top-1/2 h-px -translate-y-1/2 bg-[var(--brand)]"
+        animate={{ width: `${progress * 100}%` }}
+        transition={{ duration: 0.16, ease: 'linear' }}
+        data-lab-progress
+      />
+      {Array.from({ length: count }, (_, index) => (
+        <motion.div
+          key={index}
+          className="relative h-2 w-2 border border-background"
+          animate={{
+            backgroundColor: index <= stage ? 'var(--brand)' : 'var(--border)',
+            scale: index === stage ? 1.35 : 1,
+          }}
+          transition={{ duration: 0.22 }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function FeaturedLabSection({
   lab,
   stage,
@@ -34,10 +67,10 @@ export function FeaturedLabSection({
   const currentStage = lab.stages[stage];
 
   return (
-    <div id="practice" ref={sectionRef} className="relative md:h-[600vh]">
-      <div className="flex flex-col md:sticky md:top-0 md:h-screen md:overflow-hidden">
+    <div id="practice" ref={sectionRef} className="relative h-[600vh]">
+      <div className="sticky top-0 hidden h-screen flex-col overflow-hidden md:flex">
         <HRule />
-        <div className="px-6 md:px-10 pt-6 pb-4 shrink-0">
+        <div className="shrink-0 px-10 pb-4 pt-6">
           <Reveal>
             <Label>
               {lab.sysLabel} · {lab.title}
@@ -45,43 +78,29 @@ export function FeaturedLabSection({
           </Reveal>
         </div>
 
-        <div className="hidden flex-1 gap-0 overflow-hidden px-6 md:flex md:flex-row md:px-10">
-          <div className="md:w-2/5 flex flex-col justify-center py-8 md:py-0 md:pr-12">
+        <div className="flex flex-1 flex-row gap-0 overflow-hidden px-10">
+          <div className="flex w-2/5 flex-col justify-center py-0 pr-12">
             <Reveal delay={0.1}>
               <h2
-                className="font-['Oswald'] font-bold leading-[0.92] mb-6 whitespace-pre-line"
+                className="mb-6 whitespace-pre-line font-['Oswald'] font-bold leading-[0.92]"
                 style={{ fontSize: 'clamp(2rem, 3.5vw, 3.2rem)' }}
               >
                 {lab.name.join('\n')}
               </h2>
             </Reveal>
-            <div className="w-full max-w-[440px] xl:max-w-[480px] mx-auto md:mx-0">
+            <div className="mx-0 w-full max-w-[440px] xl:max-w-[480px]">
               {topology}
             </div>
-            <div className="relative mt-5 flex max-w-[240px] items-center justify-between">
-              <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border" />
-              <motion.div
-                className="absolute left-0 top-1/2 h-px -translate-y-1/2 bg-[var(--brand)]"
-                animate={{ width: `${progress * 100}%` }}
-                transition={{ duration: 0.16, ease: 'linear' }}
-                data-lab-progress
+            <div className="mt-5 w-full max-w-[240px]">
+              <StageProgress
+                count={lab.stages.length}
+                stage={stage}
+                progress={progress}
               />
-              {lab.stages.map((item, index) => (
-                <motion.div
-                  key={item.id}
-                  className="relative h-2 w-2 border border-background"
-                  animate={{
-                    backgroundColor:
-                      index <= stage ? 'var(--brand)' : 'var(--border)',
-                    scale: index === stage ? 1.35 : 1,
-                  }}
-                  transition={{ duration: 0.22 }}
-                />
-              ))}
             </div>
           </div>
 
-          <div className="md:w-3/5 flex items-center py-8 md:py-0 md:pl-12 md:border-l border-border">
+          <div className="flex w-3/5 items-center border-l border-border py-0 pl-12">
             <AnimatePresence mode="wait">
               <motion.div
                 key={stage}
@@ -93,14 +112,14 @@ export function FeaturedLabSection({
                 data-lab-stage={stage}
                 data-active="true"
               >
-                <Label className="text-[var(--brand)] mb-3 block">
+                <Label className="mb-3 block text-[var(--brand)]">
                   {lang === 'ru' ? 'ЭТАП' : 'STAGE'} {currentStage?.id} /{' '}
                   {currentStage?.label}
                 </Label>
-                <h3 className="font-['Oswald'] font-semibold text-3xl md:text-4xl leading-tight mb-4">
+                <h3 className="mb-4 font-['Oswald'] text-3xl font-semibold leading-tight md:text-4xl">
                   {currentStage?.title}
                 </h3>
-                <p className="text-sm font-light text-muted-foreground leading-relaxed mb-6">
+                <p className="mb-6 text-sm font-light leading-relaxed text-muted-foreground">
                   {currentStage?.body}
                 </p>
                 <div className="mb-6 flex flex-wrap gap-2">
@@ -113,7 +132,7 @@ export function FeaturedLabSection({
                     </span>
                   ))}
                 </div>
-                <p className="font-mono text-[10px] text-muted-foreground tracking-[0.1em]">
+                <p className="font-mono text-[10px] tracking-[0.1em] text-muted-foreground">
                   {stage + 1} / {lab.stages.length} —{' '}
                   {stage === lab.stages.length - 1
                     ? lang === 'ru'
@@ -127,40 +146,75 @@ export function FeaturedLabSection({
             </AnimatePresence>
           </div>
         </div>
+      </div>
 
-        <div className="px-6 pb-24 pt-8 md:hidden">
-          <h2 className="mb-8 whitespace-pre-line font-['Oswald'] text-4xl font-bold leading-[1.05]">
+      <div
+        className="sticky top-0 flex h-[100svh] flex-col overflow-hidden bg-background px-6 pb-5 pt-20 md:hidden"
+        data-lab-mobile-sticky
+      >
+        <div className="shrink-0">
+          <HRule />
+          <div className="flex items-center justify-between gap-3 pt-4">
+            <Label>
+              {lab.sysLabel} · {lab.title}
+            </Label>
+            <Label className="shrink-0 text-[var(--brand)]">
+              {stage + 1} / {lab.stages.length}
+            </Label>
+          </div>
+        </div>
+
+        <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(150px,28svh)_minmax(0,1fr)] pt-4">
+          <h2 className="whitespace-pre-line font-['Oswald'] text-[clamp(1.75rem,9vw,2.4rem)] font-bold leading-[0.94]">
             {lab.name.join('\n')}
           </h2>
-          <div className="mx-auto mb-14 w-full max-w-[440px]">{topology}</div>
-          <div className="space-y-12">
-            {lab.stages.map((item, index) => (
-              <article key={item.id} className="border-t border-border pt-6">
-                <Label className="mb-3 block text-[var(--brand)]">
-                  {lang === 'ru' ? 'ЭТАП' : 'STAGE'} {item.id} / {item.label}
+
+          <div className="flex min-h-0 items-center justify-center overflow-hidden py-2">
+            <div className="w-full max-w-[330px]">{topology}</div>
+          </div>
+
+          <div className="flex min-h-0 flex-col justify-center overflow-hidden border-t border-border pt-4">
+            <AnimatePresence mode="wait">
+              <motion.article
+                key={stage}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.42, ease: MOTION_EASE }}
+                data-lab-mobile-stage={stage}
+                data-active="true"
+              >
+                <Label className="mb-2 block text-[var(--brand)]">
+                  {lang === 'ru' ? 'ЭТАП' : 'STAGE'} {currentStage?.id} /{' '}
+                  {currentStage?.label}
                 </Label>
-                <h3 className="mb-4 font-['Oswald'] text-3xl font-semibold leading-tight">
-                  {item.title}
+                <h3 className="mb-2 font-['Oswald'] text-[clamp(1.45rem,7vw,2rem)] font-semibold leading-tight">
+                  {currentStage?.title}
                 </h3>
-                <p className="mb-5 text-sm font-light leading-relaxed text-muted-foreground">
-                  {item.body}
+                <p className="text-[clamp(0.68rem,2.9vw,0.8rem)] font-light leading-relaxed text-muted-foreground">
+                  {currentStage?.body}
                 </p>
-                <div className="flex flex-wrap gap-2">
-                  {item.topics.map((topic) => (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {currentStage?.topics.map((topic) => (
                     <span
                       key={topic}
-                      className="border border-border px-2.5 py-1 font-mono text-[10px] tracking-[0.08em] text-muted-foreground"
+                      className="border border-border px-2 py-1 font-mono text-[9px] tracking-[0.06em] text-muted-foreground"
                     >
                       {topic}
                     </span>
                   ))}
                 </div>
-                <span className="mt-5 block font-mono text-[10px] tracking-[0.1em] text-muted-foreground">
-                  {index + 1} / {lab.stages.length}
-                </span>
-              </article>
-            ))}
+              </motion.article>
+            </AnimatePresence>
           </div>
+        </div>
+
+        <div className="mt-4 shrink-0">
+          <StageProgress
+            count={lab.stages.length}
+            stage={stage}
+            progress={progress}
+          />
         </div>
       </div>
     </div>
