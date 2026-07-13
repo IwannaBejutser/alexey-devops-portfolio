@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { HRule, Label, Reveal } from './PortfolioUI';
+import { HRule, Label } from './PortfolioUI';
 import { MOTION_EASE } from './motion';
 
 interface DirectionCopy {
@@ -84,10 +84,19 @@ export function DirectionSection({
         : step === 3
           ? copy.act3
           : null;
+  const mobileContent =
+    step === 0
+      ? copy.act1
+      : step === 1
+        ? copy.act2
+        : step === 3
+          ? copy.act3
+          : null;
+
   return (
     <div id="direction">
-      <section ref={sectionRef} className="relative hidden h-[420vh] md:block">
-        <div className="sticky top-0 flex h-screen flex-col overflow-hidden bg-background px-10 pb-10 pt-20">
+      <section ref={sectionRef} className="relative h-[420svh] md:h-[420vh]">
+        <div className="sticky top-0 hidden h-screen flex-col overflow-hidden bg-background px-10 pb-10 pt-20 md:flex">
           <HRule />
           <div className="flex items-center justify-between pt-8">
             <Label>{copy.sysLabel}</Label>
@@ -161,51 +170,93 @@ export function DirectionSection({
             />
           </div>
         </div>
-      </section>
-      <section className="overflow-hidden px-6 py-32 md:hidden">
-        <HRule />
-        <div className="pt-12">
-          <Reveal>
+
+        <div
+          className="sticky top-0 flex h-[100svh] flex-col overflow-hidden bg-background px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-20 md:hidden"
+          data-direction-mobile-sticky
+        >
+          <HRule />
+          <div className="flex shrink-0 items-center justify-between pt-5">
             <Label>{copy.sysLabel}</Label>
-          </Reveal>
-          <div className="mt-16 space-y-20">
-            {[copy.act1, copy.act2, copy.act3].map((act, actIndex) => (
-              <Reveal key={actIndex}>
-                <div>
-                  {act.map((line) => (
-                    <p
-                      key={line}
-                      className={`font-['Oswald'] font-semibold leading-[0.95] ${actIndex === 1 ? 'text-muted-foreground' : ''}`}
-                      style={{
-                        fontSize:
-                          lang === 'ru'
-                            ? 'clamp(2.25rem,10.5vw,4rem)'
-                            : 'clamp(2.5rem,13vw,4.5rem)',
-                      }}
-                    >
-                      {line}
-                    </p>
-                  ))}
-                  {actIndex === 1 && (
-                    <div className="mt-10 flex flex-wrap gap-x-4 gap-y-2">
-                      {copy.words.map((word) => (
-                        <span
-                          key={word}
-                          className="font-['Oswald'] text-3xl font-bold text-[var(--brand)]"
-                        >
-                          {word}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  {actIndex === 2 && (
-                    <p className="mt-8 text-sm font-light leading-relaxed text-muted-foreground">
-                      {copy.body}
-                    </p>
-                  )}
-                </div>
-              </Reveal>
-            ))}
+            <Label className="text-[var(--brand)]">0{step + 1} / 04</Label>
+          </div>
+
+          <div className="flex min-h-0 flex-1 items-center overflow-hidden py-8">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={step}
+                initial={{ opacity: 0, y: 34, clipPath: 'inset(18% 0 0 0)' }}
+                animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0 0 0)' }}
+                exit={{ opacity: 0, y: -28 }}
+                transition={{ duration: 0.58, ease: MOTION_EASE }}
+                className="w-full"
+                data-direction-mobile-stage={step}
+                data-active="true"
+              >
+                {mobileContent && (
+                  <div>
+                    {mobileContent.map((line, index) => (
+                      <p
+                        key={line}
+                        className={`font-['Oswald'] font-semibold leading-[0.93] ${step === 1 && index < 2 ? 'text-muted-foreground' : ''}`}
+                        style={{
+                          fontSize:
+                            step === 1
+                              ? lang === 'ru'
+                                ? 'clamp(2.35rem,11vw,3.5rem)'
+                                : 'clamp(2.5rem,12vw,3.8rem)'
+                              : lang === 'ru'
+                                ? 'clamp(2.7rem,13vw,4rem)'
+                                : 'clamp(3rem,14vw,4.3rem)',
+                        }}
+                      >
+                        {line}
+                      </p>
+                    ))}
+                    {step === 3 && (
+                      <p className="mt-7 max-w-md text-sm font-light leading-relaxed text-muted-foreground">
+                        {copy.body}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {step === 2 && (
+                  <div className="space-y-1">
+                    {copy.words.map((word, index) => (
+                      <motion.p
+                        key={word}
+                        initial={{ opacity: 0, x: -28 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: index * 0.07, duration: 0.46 }}
+                        className={`font-['Oswald'] text-[clamp(2.7rem,13vw,4rem)] font-bold leading-[0.94] text-[var(--brand)] ${index % 2 ? 'pl-7' : ''}`}
+                      >
+                        {word}
+                      </motion.p>
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div className="shrink-0">
+            <div className="relative h-px bg-border">
+              <motion.div
+                className="absolute inset-y-0 left-0 bg-[var(--brand)]"
+                animate={{ width: `${progress * 100}%` }}
+                transition={{ duration: 0.16, ease: 'linear' }}
+              />
+            </div>
+            <p className="mt-4 font-mono text-[9px] tracking-[0.12em] text-muted-foreground">
+              {step === 3
+                ? lang === 'ru'
+                  ? 'ПРОДОЛЖИТЬ К КАРТЕ ЗНАНИЙ'
+                  : 'CONTINUE TO KNOWLEDGE SYSTEM'
+                : lang === 'ru'
+                  ? 'ЛИСТАЙТЕ ДАЛЬШЕ'
+                  : 'SCROLL TO ADVANCE'}
+            </p>
           </div>
         </div>
       </section>

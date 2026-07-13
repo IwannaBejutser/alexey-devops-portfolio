@@ -67,7 +67,11 @@ export function FeaturedLabSection({
   const currentStage = lab.stages[stage];
 
   return (
-    <div id="practice" ref={sectionRef} className="relative h-[600vh]">
+    <div
+      id="practice"
+      ref={sectionRef}
+      className="relative h-[600svh] md:h-[600vh]"
+    >
       <div className="sticky top-0 hidden h-screen flex-col overflow-hidden md:flex">
         <HRule />
         <div className="shrink-0 px-10 pb-4 pt-6">
@@ -149,7 +153,7 @@ export function FeaturedLabSection({
       </div>
 
       <div
-        className="sticky top-0 flex h-[100svh] flex-col overflow-hidden bg-background px-6 pb-5 pt-20 md:hidden"
+        className="sticky top-0 flex h-[100svh] flex-col overflow-hidden bg-background px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-20 md:hidden"
         data-lab-mobile-sticky
       >
         <div className="shrink-0">

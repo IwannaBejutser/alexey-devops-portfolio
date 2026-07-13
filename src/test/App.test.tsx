@@ -164,6 +164,30 @@ describe('portfolio smoke tests', () => {
     });
   });
 
+  it('swaps Direction copy by scroll stage on mobile', async () => {
+    const { container } = render(<App />);
+    const direction = container.querySelector<HTMLElement>(
+      '#direction > section',
+    );
+    expect(direction).toBeInTheDocument();
+    expect(
+      container.querySelector('[data-direction-mobile-sticky]'),
+    ).toHaveClass('sticky');
+
+    Object.defineProperty(direction, 'offsetHeight', { value: 3200 });
+    Object.defineProperty(direction, 'getBoundingClientRect', {
+      configurable: true,
+      value: () => ({ top: -1900, bottom: 1300 }),
+    });
+
+    fireEvent.scroll(window);
+    await waitFor(() =>
+      expect(
+        container.querySelector('[data-direction-mobile-stage]'),
+      ).toHaveAttribute('data-direction-mobile-stage', '2'),
+    );
+  });
+
   it('runs safe terminal commands', async () => {
     const user = userEvent.setup();
     render(<App />);
