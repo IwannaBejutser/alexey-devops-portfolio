@@ -12,6 +12,8 @@ interface HeroCopy {
   sub1: string;
   sub2: string;
   scroll: string;
+  projectAction: string;
+  resumeAction: string;
   meta: Array<{ label: string; value: string }>;
 }
 
@@ -278,7 +280,7 @@ export function HeroSection({ hero }: { hero: HeroCopy }) {
           </motion.div>
 
           <h1
-            className="mb-10 font-['Oswald'] font-bold leading-[0.92] tracking-[-0.01em]"
+            className="mb-10 font-['Oswald'] font-bold leading-[1.1] tracking-[-0.01em]"
             style={{ fontSize: 'clamp(3.5rem, 9vw, 9.5rem)' }}
           >
             {[hero.line1, hero.line2, hero.line3].map((line, index) => (
@@ -329,6 +331,20 @@ export function HeroSection({ hero }: { hero: HeroCopy }) {
                 </div>
               ))}
             </motion.div>
+          </div>
+          <div className="mt-8 mb-8 flex flex-wrap gap-3">
+            <a
+              href="#practice"
+              className="inline-flex min-h-11 items-center border border-[var(--brand)] bg-[var(--brand)] px-5 font-mono text-xs text-background"
+            >
+              {hero.projectAction}
+            </a>
+            <a
+              href="#resume"
+              className="inline-flex min-h-11 items-center border border-border px-5 font-mono text-xs hover:border-[var(--brand)]"
+            >
+              {hero.resumeAction}
+            </a>
           </div>
         </motion.div>
       </div>

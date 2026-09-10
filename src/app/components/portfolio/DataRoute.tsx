@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { useRef } from 'react';
+import { motion, useReducedMotion, useInView } from 'motion/react';
 
 interface RouteNode {
   x: number;
@@ -27,13 +28,20 @@ export function DataRoute({
   enabled?: boolean;
 }) {
   const reduceMotion = useReducedMotion();
-  if (reduceMotion || !enabled) return null;
+  const ref = useRef<SVGGElement>(null);
+  const inView = useInView(ref);
+  if (reduceMotion || !enabled || !inView)
+    return (
+      <g ref={ref}>
+        <path d={d} fill="none" stroke="transparent" />
+      </g>
+    );
 
   const cycle = duration + pause;
   const pulseDuration = Math.min(0.58, cycle * 0.18);
 
   return (
-    <g aria-hidden="true">
+    <g ref={ref} aria-hidden="true">
       <motion.path
         d={d}
         pathLength={1}

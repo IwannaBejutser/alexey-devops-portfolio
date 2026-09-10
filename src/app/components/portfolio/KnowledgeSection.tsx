@@ -61,13 +61,13 @@ const categoryForLevel = (index: number): Exclude<Filter, 'all'> =>
 
 export function KnowledgeSection({
   knowledge,
-  activeNode,
+  activeNode: storedNode,
   onSelect,
   lang,
 }: {
   knowledge: KnowledgeCopy;
   activeNode: KnowledgeNode | null;
-  onSelect: (node: KnowledgeNode) => void;
+  onSelect: (node: KnowledgeNode | null) => void;
   lang: 'en' | 'ru';
 }) {
   const [filter, setFilter] = useState<Filter>('all');
@@ -89,6 +89,20 @@ export function KnowledgeSection({
     .filter(({ category }) => filter === 'all' || category === filter);
   const visibleNodes = visibleLevels.flatMap(({ level }) => level.items);
   const allNodes = knowledge.levels.flatMap((level) => level.items);
+  const aliases: Record<string, string> = {
+    Networking: 'Сети',
+    Сети: 'Networking',
+    Cloud: 'Облако',
+    Облако: 'Cloud',
+    'Advanced K8s': 'K8s Advanced',
+    'K8s Advanced': 'Advanced K8s',
+  };
+  const activeNode =
+    visibleNodes.find(
+      (node) =>
+        node.name === storedNode?.name ||
+        node.name === aliases[storedNode?.name ?? ''],
+    ) ?? null;
   const activeLevelIndex = knowledge.levels.findIndex((level) =>
     level.items.some((item) => item.name === activeNode?.name),
   );
@@ -160,7 +174,6 @@ export function KnowledgeSection({
           else nodeRefs.current.delete(key);
         }}
         type="button"
-        onMouseEnter={() => onSelect(item)}
         onFocus={() => onSelect(item)}
         onClick={() => onSelect(item)}
         onKeyDown={(event) => onNodeKeyDown(event, item)}
@@ -218,7 +231,10 @@ export function KnowledgeSection({
               key={item.id}
               type="button"
               aria-pressed={filter === item.id}
-              onClick={() => setFilter(item.id)}
+              onClick={() => {
+                setFilter(item.id);
+                onSelect(null);
+              }}
               className={`min-h-11 border px-4 font-mono text-[10px] tracking-[0.12em] transition-colors ${filter === item.id ? 'border-[var(--brand)] text-[var(--brand)]' : 'border-border text-muted-foreground hover:text-foreground'}`}
             >
               {item.label}
@@ -337,8 +353,11 @@ export function KnowledgeSection({
                           key={node.name}
                           type="button"
                           onClick={() => {
+                            setFilter('all');
                             onSelect(node);
-                            focusNode(node.name);
+                            window.requestAnimationFrame(() =>
+                              focusNode(node.name),
+                            );
                           }}
                           className="min-h-11 text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-[var(--brand)]"
                         >

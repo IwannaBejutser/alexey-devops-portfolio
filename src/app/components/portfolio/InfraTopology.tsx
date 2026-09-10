@@ -1,5 +1,5 @@
-import { useId, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useId, useRef, useState } from 'react';
+import { motion, useReducedMotion, useInView } from 'motion/react';
 import { DataRoute } from './DataRoute';
 
 // ── Infrastructure Topology SVG ───────────────────────────────────────────────
@@ -34,6 +34,8 @@ export function InfraTopologySVG({
   lang: 'en' | 'ru';
 }) {
   const reduceMotion = useReducedMotion();
+  const viewportRef = useRef<SVGSVGElement>(null);
+  const inView = useInView(viewportRef);
   const titleId = useId();
   const descId = useId();
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
@@ -45,6 +47,7 @@ export function InfraTopologySVG({
 
   return (
     <svg
+      ref={viewportRef}
       viewBox="0 0 320 260"
       className="w-full max-w-none mx-auto"
       role="img"
@@ -280,7 +283,7 @@ export function InfraTopologySVG({
             y={n.y + 22}
             textAnchor="middle"
             fontFamily="'JetBrains Mono', monospace"
-            fontSize="7"
+            fontSize="10"
             fill={
               hoveredNode === n.id || nodeEmphasis(n.id)
                 ? activeColor
@@ -385,7 +388,7 @@ export function InfraTopologySVG({
               }}
               transition={{
                 duration: 2,
-                repeat: reduceMotion ? 0 : Infinity,
+                repeat: reduceMotion || !inView ? 0 : Infinity,
                 delay: i * 0.22,
               }}
             />
@@ -394,7 +397,7 @@ export function InfraTopologySVG({
       )}
 
       {/* Stage 05: a route enters a fault state and recovers */}
-      {stage === 4 && (
+      {stage === 4 && inView && !reduceMotion && (
         <g>
           <motion.line
             x1="160"

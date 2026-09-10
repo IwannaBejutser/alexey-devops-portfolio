@@ -1,21 +1,5 @@
 import { useEffect } from 'react';
-
-const copy = {
-  en: {
-    title: 'Alexey — Junior DevOps Engineer | Linux & Automation',
-    description:
-      "Alexey's DevOps portfolio: Linux infrastructure, networking, monitoring, containers, CI/CD and automation practice.",
-    imageAlt: 'Alexey — DevOps Engineer portfolio',
-    locale: 'en_US',
-  },
-  ru: {
-    title: 'Алексей — Junior DevOps Engineer | Linux и автоматизация',
-    description:
-      'DevOps-портфолио Алексея: Linux-инфраструктура, сети, мониторинг, контейнеры, CI/CD и автоматизация.',
-    imageAlt: 'Портфолио Алексея — DevOps Engineer',
-    locale: 'ru_RU',
-  },
-};
+import { SITE_ORIGIN, SEO as copy } from '../../content/seo';
 
 function setMeta(attribute: 'name' | 'property', key: string, content: string) {
   let meta = document.querySelector<HTMLMetaElement>(
@@ -32,8 +16,8 @@ function setMeta(attribute: 'name' | 'property', key: string, content: string) {
 export function SeoController({ lang }: { lang: 'en' | 'ru' }) {
   useEffect(() => {
     const current = copy[lang];
-    const origin = window.location.origin;
-    const pageUrl = `${origin}/`;
+    const origin = SITE_ORIGIN;
+    const pageUrl = `${origin}/${lang}/`;
     const imageUrl = `${origin}/og-image.png`;
 
     document.documentElement.lang = lang;
@@ -42,6 +26,11 @@ export function SeoController({ lang }: { lang: 'en' | 'ru' }) {
     setMeta('property', 'og:title', current.title);
     setMeta('property', 'og:description', current.description);
     setMeta('property', 'og:locale', current.locale);
+    setMeta(
+      'property',
+      'og:locale:alternate',
+      copy[lang === 'ru' ? 'en' : 'ru'].locale,
+    );
     setMeta('property', 'og:url', pageUrl);
     setMeta('property', 'og:image', imageUrl);
     setMeta('property', 'og:image:alt', current.imageAlt);

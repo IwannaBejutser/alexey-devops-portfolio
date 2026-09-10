@@ -116,39 +116,41 @@ export function ContactSection({
         </h2>
 
         <div className="flex flex-wrap gap-5 mb-16">
-          {contact.links.map((link, index) => (
-            <motion.div
-              key={link.label}
-              initial={{ opacity: 0, y: 20 }}
-              animate={visible ? { opacity: 1, y: 0 } : {}}
-              transition={{
-                duration: 0.8,
-                ease: MOTION_EASE,
-                delay: 0.25 + index * 0.08,
-              }}
-            >
-              <a
-                href={link.href}
-                aria-label={`${link.label}${link.href === '#' ? ' — link pending' : ''}`}
-                aria-disabled={link.href === '#' || undefined}
-                tabIndex={link.href === '#' ? -1 : undefined}
-                onClick={
-                  link.href === '#'
-                    ? (event) => event.preventDefault()
-                    : undefined
-                }
-                className={`group flex min-h-11 items-center gap-2.5 border border-border px-5 py-3 transition-all duration-300 ${link.href === '#' ? 'cursor-not-allowed opacity-55' : 'hover:-translate-y-0.5 hover:border-[var(--brand)]'}`}
+          {contact.links
+            .filter((link) => link.href !== '#')
+            .map((link, index) => (
+              <motion.div
+                key={link.label}
+                initial={{ opacity: 0, y: 20 }}
+                animate={visible ? { opacity: 1, y: 0 } : {}}
+                transition={{
+                  duration: 0.8,
+                  ease: MOTION_EASE,
+                  delay: 0.25 + index * 0.08,
+                }}
               >
-                {link.icon === 'github' && <CodeIcon size={16} />}
-                {link.icon === 'mail' && <MailIcon size={16} />}
-                {link.icon === 'telegram' && <SendIcon size={16} />}
-                {link.icon === 'linkedin' && <NetworkIcon size={16} />}
-                <span className="font-mono text-[11px] tracking-[0.12em]">
-                  {link.label}
-                </span>
-              </a>
-            </motion.div>
-          ))}
+                <a
+                  href={link.href}
+                  aria-label={`${link.label}${link.href === '#' ? ' — link pending' : ''}`}
+                  aria-disabled={link.href === '#' || undefined}
+                  tabIndex={link.href === '#' ? -1 : undefined}
+                  onClick={
+                    link.href === '#'
+                      ? (event) => event.preventDefault()
+                      : undefined
+                  }
+                  className={`group flex min-h-11 items-center gap-2.5 border border-border px-5 py-3 transition-all duration-300 ${link.href === '#' ? 'cursor-not-allowed opacity-55' : 'hover:-translate-y-0.5 hover:border-[var(--brand)]'}`}
+                >
+                  {link.icon === 'github' && <CodeIcon size={16} />}
+                  {link.icon === 'mail' && <MailIcon size={16} />}
+                  {link.icon === 'telegram' && <SendIcon size={16} />}
+                  {link.icon === 'linkedin' && <NetworkIcon size={16} />}
+                  <span className="font-mono text-[11px] tracking-[0.12em]">
+                    {link.label}
+                  </span>
+                </a>
+              </motion.div>
+            ))}
         </div>
 
         <HRule />

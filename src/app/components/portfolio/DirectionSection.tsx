@@ -1,5 +1,10 @@
-import type { RefObject } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useRef, type RefObject } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useInView,
+} from 'motion/react';
 import { HRule, Label } from './PortfolioUI';
 import { MOTION_EASE } from './motion';
 
@@ -14,6 +19,8 @@ interface DirectionCopy {
 
 function DirectionFlow({ progress }: { progress: number }) {
   const reduceMotion = useReducedMotion();
+  const ref = useRef<SVGSVGElement>(null);
+  const inView = useInView(ref);
   const nodes = [
     [35, 50],
     [105, 28],
@@ -25,6 +32,7 @@ function DirectionFlow({ progress }: { progress: number }) {
   ];
   return (
     <svg
+      ref={ref}
       viewBox="0 0 370 105"
       className="absolute bottom-12 right-8 w-[34vw] max-w-[520px] text-border opacity-60"
       aria-hidden="true"
@@ -50,7 +58,11 @@ function DirectionFlow({ progress }: { progress: number }) {
             cy={y}
             r="3"
             fill="var(--brand)"
-            animate={reduceMotion ? undefined : { scale: [0.7, 1.2, 0.7] }}
+            animate={
+              reduceMotion || !inView
+                ? { scale: 1 }
+                : { scale: [0.7, 1.2, 0.7] }
+            }
             transition={{
               duration: 2,
               repeat: reduceMotion ? 0 : Infinity,
@@ -95,7 +107,26 @@ export function DirectionSection({
 
   return (
     <div id="direction">
-      <section ref={sectionRef} className="relative h-[420svh] md:h-[420vh]">
+      <section
+        ref={sectionRef}
+        className="scroll-story direction-story relative h-[420svh] md:h-[420vh]"
+      >
+        <div className="story-reading px-6 py-24">
+          <Label>{copy.sysLabel}</Label>
+          <h2 className="sr-only">
+            {lang === 'ru' ? 'Мой путь в DevOps' : 'My path to DevOps'}
+          </h2>
+          {[copy.act1, copy.act2, copy.words, copy.act3].map((lines, index) => (
+            <div key={index} className="my-12">
+              <p className="font-['Oswald'] text-3xl leading-[1.1]">
+                {lines.join(' ')}
+              </p>
+            </div>
+          ))}
+          <p className="text-base leading-relaxed text-muted-foreground">
+            {copy.body}
+          </p>
+        </div>
         <div className="sticky top-0 hidden h-screen flex-col overflow-hidden bg-background px-10 pb-10 pt-20 md:flex">
           <HRule />
           <div className="flex items-center justify-between pt-8">
@@ -103,15 +134,15 @@ export function DirectionSection({
             <Label className="text-[var(--brand)]">0{step + 1} / 04</Label>
           </div>
           <DirectionFlow progress={progress} />
-          <div className="relative z-10 flex flex-1 items-center">
-            <AnimatePresence mode="wait">
+          <div className="relative z-10 grid flex-1 items-center">
+            <AnimatePresence mode="sync">
               <motion.div
                 key={step}
                 initial={{ opacity: 0, y: 56, clipPath: 'inset(20% 0 0 0)' }}
                 animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0 0 0)' }}
                 exit={{ opacity: 0, y: -44 }}
                 transition={{ duration: 0.75, ease: MOTION_EASE }}
-                className="w-full"
+                className="w-full [grid-area:1/1]"
                 data-direction-stage={step}
                 data-active="true"
               >
@@ -181,15 +212,15 @@ export function DirectionSection({
             <Label className="text-[var(--brand)]">0{step + 1} / 04</Label>
           </div>
 
-          <div className="flex min-h-0 flex-1 items-center overflow-hidden py-8">
-            <AnimatePresence mode="wait">
+          <div className="grid min-h-0 flex-1 items-center py-5">
+            <AnimatePresence mode="sync">
               <motion.div
                 key={step}
                 initial={{ opacity: 0, y: 34, clipPath: 'inset(18% 0 0 0)' }}
                 animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0 0 0)' }}
                 exit={{ opacity: 0, y: -28 }}
                 transition={{ duration: 0.58, ease: MOTION_EASE }}
-                className="w-full"
+                className="w-full min-w-0 [grid-area:1/1]"
                 data-direction-mobile-stage={step}
                 data-active="true"
               >

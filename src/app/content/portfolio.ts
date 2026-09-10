@@ -25,6 +25,8 @@ export const T = {
         { label: 'BASE', value: 'Linux / Networking / Docker' },
       ],
       scroll: 'SCROLL',
+      projectAction: 'EXPLORE HOME LAB',
+      resumeAction: 'VIEW RESUME',
     },
     dir: {
       sysLabel: 'SYS / 002',
@@ -189,11 +191,11 @@ export const T = {
     },
     bg: {
       sysLabel: 'SYS / 005',
-      title: ['BEFORE', 'INFRASTRUCTURE'],
-      statement: ['I started in', 'frontend development.'],
-      body: 'Working with interfaces gave me a practical understanding of applications from the developer’s perspective. My focus later shifted toward the infrastructure, systems and processes that support them.',
-      skills: ['HTML', 'CSS / SCSS', 'JavaScript', 'React', 'Git'],
-      note: 'First layer of the journey',
+      title: ['FROM REQUEST', 'TO SERVICE'],
+      statement: ['Understand the application.', 'Trace the whole path.'],
+      body: 'Frontend experience helps me connect a browser error to the systems behind it: inspect an HTTP request, distinguish an application failure from a network issue, and check how build configuration affects deployment.',
+      skills: ['HTTP', 'Browser DevTools', 'Build configuration', 'Git'],
+      note: 'A developer’s perspective on infrastructure',
     },
     profile: {
       title: 'PROFILE',
@@ -254,6 +256,8 @@ export const T = {
         { label: 'ОСНОВА', value: 'Linux / Сети / Docker' },
       ],
       scroll: 'ПРОКРУТИТЬ',
+      projectAction: 'ПОСМОТРЕТЬ HOME LAB',
+      resumeAction: 'ОТКРЫТЬ РЕЗЮМЕ',
     },
     dir: {
       sysLabel: 'SYS / 002',
@@ -380,11 +384,11 @@ export const T = {
     },
     bg: {
       sysLabel: 'SYS / 005',
-      title: ['ДО', 'ИНФРАСТРУКТУРЫ'],
-      statement: ['Я начинал как', 'фронтенд-разработчик.'],
-      body: 'Работа с интерфейсами дала мне практическое понимание приложений со стороны разработчика. Позже моё внимание сместилось к инфраструктуре, системам и процессам, которые за ними стоят.',
-      skills: ['HTML', 'CSS / SCSS', 'JavaScript', 'React', 'Git'],
-      note: 'Первый слой пути',
+      title: ['ОТ ЗАПРОСА', 'ДО СЕРВИСА'],
+      statement: ['Понимать приложение.', 'Видеть весь путь запроса.'],
+      body: 'Опыт фронтенда помогает связать ошибку в браузере с системой за ней: изучить HTTP-запрос, отличить сбой приложения от сетевой проблемы и проверить, как настройки сборки влияют на деплой.',
+      skills: ['HTTP', 'Browser DevTools', 'Настройки сборки', 'Git'],
+      note: 'Взгляд разработчика на инфраструктуру',
     },
     profile: {
       title: 'ПРОФИЛЬ',

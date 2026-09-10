@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { MotionConfig } from 'motion/react';
 import { ContactSection } from './components/portfolio/ContactSection';
-import { DirectionSection } from './components/portfolio/DirectionSection';
-import { FeaturedLabSection } from './components/portfolio/FeaturedLabSection';
+import {
+  DirectionStory,
+  LabStory,
+} from './components/portfolio/ScrollSections';
 import { HeroSection } from './components/portfolio/HeroSection';
 import { KnowledgeSection } from './components/portfolio/KnowledgeSection';
 import { ProfileSection } from './components/portfolio/ProfileSection';
 import { SiteHeader } from './components/portfolio/SiteHeader';
-import { InfraTopologySVG } from './components/portfolio/InfraTopology';
 import { TerminalSection } from './components/portfolio/TerminalSection';
 import { ResumeSection } from './components/portfolio/ResumeSection';
 import { BootSequence } from './components/portfolio/BootSequence';
@@ -31,14 +32,12 @@ export default function App() {
 
   const [lang, setLang] = useState<Lang>(() => {
     if (typeof window === 'undefined') return 'en';
-    return (localStorage.getItem('alexey-lang') as Lang) || 'en';
+    const pathLang = window.location.pathname.split('/')[1];
+    if (pathLang === 'ru' || pathLang === 'en') return pathLang;
+    return localStorage.getItem('alexey-lang') === 'ru' ? 'ru' : 'en';
   });
 
   const [scrolled, setScrolled] = useState(false);
-  const [directionStep, setDirectionStep] = useState(0);
-  const [directionProgress, setDirectionProgress] = useState(0);
-  const [labStage, setLabStage] = useState(0);
-  const [labProgress, setLabProgress] = useState(0);
   const [activeNode, setActiveNode] = useState<{
     name: string;
     desc: string;
@@ -46,8 +45,6 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [contactVisible, setContactVisible] = useState(false);
 
-  const directionRef = useRef<HTMLElement>(null);
-  const labRef = useRef<HTMLDivElement>(null);
   const contactRef = useRef<HTMLElement>(null);
   const scrollFrameRef = useRef<number | null>(null);
   const t = T[lang];
@@ -61,6 +58,13 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('alexey-lang', lang);
   }, [lang]);
+
+  useEffect(() => {
+    const onPop = () =>
+      setLang(window.location.pathname.startsWith('/ru') ? 'ru' : 'en');
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   useEffect(() => {
     const targetId = window.location.hash.slice(1);
@@ -80,34 +84,6 @@ export default function App() {
   useEffect(() => {
     const updateScrollState = () => {
       setScrolled(window.scrollY > 60);
-
-      if (directionRef.current && directionRef.current.offsetHeight > 0) {
-        const rect = directionRef.current.getBoundingClientRect();
-        const scrollableDistance = Math.max(
-          1,
-          directionRef.current.offsetHeight - window.innerHeight,
-        );
-        const progress = Math.min(
-          1,
-          Math.max(0, -rect.top / scrollableDistance),
-        );
-        setDirectionProgress(progress);
-        setDirectionStep(Math.min(3, Math.round(progress * 3)));
-      }
-
-      if (labRef.current) {
-        const rect = labRef.current.getBoundingClientRect();
-        const scrollableDistance = Math.max(
-          1,
-          labRef.current.offsetHeight - window.innerHeight,
-        );
-        const progress = Math.min(
-          1,
-          Math.max(0, -rect.top / scrollableDistance),
-        );
-        setLabProgress(progress);
-        setLabStage(Math.min(4, Math.round(progress * 4)));
-      }
 
       if (
         contactRef.current &&
@@ -141,14 +117,22 @@ export default function App() {
   const scrollTo = (id: string) => {
     setMobileMenuOpen(false);
     window.requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById(id)?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+      });
     });
   };
 
   const toggleTheme = () => setTheme((p) => (p === 'dark' ? 'light' : 'dark'));
-  const toggleLang = () => setLang((p) => (p === 'en' ? 'ru' : 'en'));
+  const toggleLang = () => {
+    const next = lang === 'en' ? 'ru' : 'en';
+    window.history.pushState(null, '', `/${next}/${window.location.hash}`);
+    setLang(next);
+  };
 
-  const knownPath = window.location.pathname === '/';
+  const knownPath = /^\/(?:ru\/?|en\/?)?$/.test(window.location.pathname);
 
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
@@ -181,13 +165,7 @@ export default function App() {
             <main id="main-content" tabIndex={-1} className="relative z-10">
               <HeroSection hero={t.hero} />
 
-              <DirectionSection
-                copy={t.dir}
-                step={directionStep}
-                progress={directionProgress}
-                lang={lang}
-                sectionRef={directionRef}
-              />
+              <DirectionStory lang={lang} />
 
               <KnowledgeSection
                 knowledge={t.knowledge}
@@ -196,16 +174,8 @@ export default function App() {
                 lang={lang}
               />
 
+              <LabStory lang={lang} />
               <TerminalSection lang={lang} />
-
-              <FeaturedLabSection
-                lab={t.lab}
-                stage={labStage}
-                progress={labProgress}
-                lang={lang}
-                sectionRef={labRef}
-                topology={<InfraTopologySVG stage={labStage} lang={lang} />}
-              />
 
               <ProfileSection background={t.bg} profile={t.profile} />
               <ResumeSection lang={lang} />

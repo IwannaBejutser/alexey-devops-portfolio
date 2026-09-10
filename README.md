@@ -105,6 +105,15 @@ Core measurements:
 
 ## Project structure
 
+September 2026 quality updates:
+
+- `/ru/` and `/en/` have build-generated language metadata and canonical links.
+- Scroll progress is isolated inside each story and uses the rendered sticky height.
+- Screens at or below 600 CSS pixels in height and reduced-motion users get a complete reading layout.
+- `npm run build && npm run test:e2e` checks keyboard access, language/filter state and mobile story bounds in Chromium and WebKit.
+- Locally, Chromium tests use installed Google Chrome. Run `npx playwright install webkit` for the Safari-engine tests. CI installs both engines.
+- Earlier Lighthouse scores above are historical measurements, not results for the current revision.
+
 ```text
 src/
 ├── app/
@@ -144,7 +153,7 @@ https://alexey-devops-portfolio.vercel.app/
 ```
 
 If the project moves to a custom domain, update the URLs in `index.html`,
-`public/sitemap.xml` and `public/robots.txt` before release.
+`public/sitemap.xml`, `public/robots.txt` and `src/app/content/seo.ts` before release.
 
 ## Contact
 

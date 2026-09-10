@@ -18,7 +18,7 @@ export function BootSequence({ lang }: { lang: 'en' | 'ru' }) {
     <AnimatePresence>
       {visible && !reduceMotion && (
         <motion.div
-          className="pointer-events-none fixed inset-0 z-[90] flex items-end bg-background px-6 pb-8 md:px-10 md:pb-10"
+          className="pointer-events-none fixed bottom-4 right-4 z-[90] w-64 border border-border bg-background p-4"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}

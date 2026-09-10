@@ -70,9 +70,30 @@ export function FeaturedLabSection({
     <div
       id="practice"
       ref={sectionRef}
-      className="relative h-[600svh] md:h-[600vh]"
+      className="scroll-story lab-story relative h-[600svh] md:h-[600vh]"
     >
-      <div className="sticky top-0 hidden h-screen flex-col overflow-hidden md:flex">
+      <div className="story-reading px-6 py-24">
+        <Label>
+          {lab.sysLabel} · {lab.title}
+        </Label>
+        <h2 className="my-6 font-['Oswald'] text-3xl leading-[1.1]">
+          {lab.name.join(' ')}
+        </h2>
+        <div className="max-w-sm">{topology}</div>
+        {lab.stages.map((item) => (
+          <article key={item.id} className="mt-10 border-t border-border pt-6">
+            <Label>
+              {item.id} / {item.label}
+            </Label>
+            <h3 className="my-3 font-['Oswald'] text-2xl">{item.title}</h3>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              {item.body}
+            </p>
+            <p className="mt-4 font-mono text-xs">{item.topics.join(' · ')}</p>
+          </article>
+        ))}
+      </div>
+      <div className="sticky top-0 hidden h-screen flex-col overflow-hidden pt-20 md:flex">
         <HRule />
         <div className="shrink-0 px-10 pb-4 pt-6">
           <Reveal>
@@ -104,15 +125,15 @@ export function FeaturedLabSection({
             </div>
           </div>
 
-          <div className="flex w-3/5 items-center border-l border-border py-0 pl-12">
-            <AnimatePresence mode="wait">
+          <div className="grid w-3/5 items-center border-l border-border py-0 pl-12">
+            <AnimatePresence mode="sync">
               <motion.div
                 key={stage}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.5, ease: MOTION_EASE }}
-                className="max-w-md"
+                className="max-w-md [grid-area:1/1]"
                 data-lab-stage={stage}
                 data-active="true"
               >
@@ -168,17 +189,19 @@ export function FeaturedLabSection({
           </div>
         </div>
 
-        <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(150px,28svh)_minmax(0,1fr)] pt-4">
+        <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(100px,26svh)_minmax(0,1fr)] pt-4">
           <h2 className="whitespace-pre-line font-['Oswald'] text-[clamp(1.75rem,9vw,2.4rem)] font-bold leading-[0.94]">
             {lab.name.join('\n')}
           </h2>
 
           <div className="flex min-h-0 items-center justify-center overflow-hidden py-2">
-            <div className="w-full max-w-[330px]">{topology}</div>
+            <div className="h-full w-full max-w-[330px] [&>svg]:h-full">
+              {topology}
+            </div>
           </div>
 
-          <div className="flex min-h-0 flex-col justify-center overflow-hidden border-t border-border pt-4">
-            <AnimatePresence mode="wait">
+          <div className="grid min-h-0 items-center border-t border-border pt-4">
+            <AnimatePresence mode="sync">
               <motion.article
                 key={stage}
                 initial={{ opacity: 0, y: 18 }}
@@ -186,6 +209,7 @@ export function FeaturedLabSection({
                 exit={{ opacity: 0, y: -14 }}
                 transition={{ duration: 0.42, ease: MOTION_EASE }}
                 data-lab-mobile-stage={stage}
+                className="min-w-0 [grid-area:1/1]"
                 data-active="true"
               >
                 <Label className="mb-2 block text-[var(--brand)]">
@@ -195,14 +219,14 @@ export function FeaturedLabSection({
                 <h3 className="mb-2 font-['Oswald'] text-[clamp(1.45rem,7vw,2rem)] font-semibold leading-tight">
                   {currentStage?.title}
                 </h3>
-                <p className="text-[clamp(0.68rem,2.9vw,0.8rem)] font-light leading-relaxed text-muted-foreground">
+                <p className="text-sm leading-relaxed text-muted-foreground">
                   {currentStage?.body}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {currentStage?.topics.map((topic) => (
                     <span
                       key={topic}
-                      className="border border-border px-2 py-1 font-mono text-[9px] tracking-[0.06em] text-muted-foreground"
+                      className="border border-border px-2 py-1 font-mono text-[11px] tracking-[0.06em] text-muted-foreground"
                     >
                       {topic}
                     </span>

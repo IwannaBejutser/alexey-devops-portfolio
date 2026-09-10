@@ -26,6 +26,7 @@ export function TerminalSection({ lang }: { lang: 'en' | 'ru' }) {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [completionIndex, setCompletionIndex] = useState(0);
+  const completionPrefix = useRef<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const isRu = lang === 'ru';
 
@@ -119,6 +120,8 @@ export function TerminalSection({ lang }: { lang: 'en' | 'ru' }) {
     setEntries((current) => [...current.slice(-5), output]);
     setValue('');
     setHistoryIndex(-1);
+    completionPrefix.current = null;
+    setCompletionIndex(0);
   };
 
   const onSubmit = (event: FormEvent) => {
@@ -128,11 +131,16 @@ export function TerminalSection({ lang }: { lang: 'en' | 'ru' }) {
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     const commands = entries.map((entry) => entry.command);
-    if (event.key === 'Tab') {
-      event.preventDefault();
-      const prefix = value.trim().toLowerCase();
+    if (event.key === 'Tab' && !event.shiftKey) {
+      const prefix = completionPrefix.current ?? value.trim().toLowerCase();
       const matches = COMMANDS.filter((command) => command.startsWith(prefix));
-      if (matches.length) {
+      if (
+        prefix &&
+        matches.length &&
+        !(matches.length === 1 && value === matches[0])
+      ) {
+        event.preventDefault();
+        completionPrefix.current = prefix;
         const next = matches[completionIndex % matches.length];
         setValue(next);
         setCompletionIndex((index) => index + 1);
@@ -255,13 +263,18 @@ export function TerminalSection({ lang }: { lang: 'en' | 'ru' }) {
                 onChange={(event) => {
                   setValue(event.target.value);
                   setCompletionIndex(0);
+                  completionPrefix.current = null;
                 }}
                 onKeyDown={onKeyDown}
                 aria-describedby="terminal-autocomplete-hint"
                 autoComplete="off"
                 spellCheck={false}
                 placeholder={isRu ? 'Введите команду…' : 'Enter command…'}
-                className="min-h-14 flex-1 bg-transparent px-3 font-mono text-[11px] outline-none placeholder:text-muted-foreground/50"
+                onBlur={() => {
+                  completionPrefix.current = null;
+                  setCompletionIndex(0);
+                }}
+                className="min-h-14 min-w-0 flex-1 bg-transparent px-3 font-mono text-base placeholder:text-muted-foreground"
               />
               <button
                 type="submit"

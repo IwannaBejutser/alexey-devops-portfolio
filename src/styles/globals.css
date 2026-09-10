@@ -1,5 +1,44 @@
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
+}
+
+section[id],
+#system,
+#practice,
+#resume {
+  scroll-margin-top: 5rem;
+}
+.story-reading {
+  display: none;
+}
+.scroll-story p,
+.scroll-story h2 {
+  overflow-wrap: anywhere;
+}
+.scroll-story .font-\[\'Oswald\'\],
+#profile .font-\[\'Oswald\'\] {
+  line-height: 1.1;
+}
+#system .text-muted-foreground.opacity-60,
+#terminal .text-muted-foreground .opacity-60,
+#system .text-muted-foreground .opacity-60 {
+  opacity: 1;
+}
+#system .md\:hidden button {
+  min-height: 44px;
+  padding-inline: 4px;
+}
+
+@media (max-height: 600px), (prefers-reduced-motion: reduce) {
+  .scroll-story {
+    height: auto !important;
+  }
+  .scroll-story > .sticky {
+    display: none !important;
+  }
+  .story-reading {
+    display: block;
+  }
 }
 
 body,
