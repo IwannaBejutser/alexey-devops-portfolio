@@ -1,5 +1,66 @@
 import { expect, test } from '@playwright/test';
 
+test('saved Russian survives anchors, reload and language history', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('alexey-lang', 'ru'));
+  await page.goto('/?source=portfolio');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await page.locator('#hero a[href="#resume"]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await expect(page).toHaveURL(/\/ru\/\?source=portfolio#resume$/);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await page.getByRole('button', { name: 'Switch to English' }).click();
+  await expect(page).toHaveURL(/\/en\/\?source=portfolio#resume$/);
+  await page.goBack();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/ru\/\?source=portfolio$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await page.goForward();
+  await expect(page).toHaveURL(/#resume$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await page.goForward();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+test('header navigation records anchors in browser history', async ({
+  page,
+}) => {
+  await page.goto('/ru/');
+  const nav = page.getByRole('navigation', { name: 'Основная навигация' });
+  await nav.locator('a[href="#contact"]').click();
+  await expect(page).toHaveURL(/\/ru\/#contact$/);
+  await expect(page.locator('#contact')).toBeInViewport();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/ru\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+});
+
+test('terminal history resets completion and restores unfinished input', async ({
+  page,
+}) => {
+  await page.goto('/en/');
+  const input = page.getByRole('textbox', { name: 'Terminal command' });
+  await input.fill('projects');
+  await input.press('Enter');
+  await input.fill('s');
+  await input.press('Tab');
+  await expect(input).toHaveValue('skills');
+  await input.press('ArrowUp');
+  await expect(input).toHaveValue('projects');
+  await input.press('Tab');
+  await expect(input).toHaveValue('projects');
+  await expect(
+    page.getByRole('button', { name: 'ENTER', exact: true }),
+  ).toBeFocused();
+  await input.focus();
+  await input.press('ArrowDown');
+  await expect(input).toHaveValue('skills');
+});
+
 test('terminal allows keyboard exit and cycles completion', async ({
   page,
 }) => {
@@ -127,9 +188,10 @@ test('desktop stories, mobile navigation and Contact remain accessible', async (
   await page.getByRole('button', { name: 'Open navigation' }).click();
   await page
     .locator('#mobile-navigation')
-    .getByRole('button', { name: 'CONTACT', exact: true })
+    .getByRole('link', { name: 'CONTACT', exact: true })
     .click();
   await expect(page.locator('#mobile-navigation')).not.toBeVisible();
+  await expect(page).toHaveURL(/\/en\/#contact$/);
   await expect(page.locator('#contact')).toHaveAttribute(
     'data-visible',
     'true',
@@ -138,6 +200,37 @@ test('desktop stories, mobile navigation and Contact remain accessible', async (
   await expect(
     page.locator('#contact').getByRole('link', { name: /LinkedIn/ }),
   ).toHaveCount(0);
+});
+
+test('explicit language links override preferences and retain theme', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/ru/');
+  await page.getByRole('button', { name: 'Переключить тему' }).click();
+  const dark = await page
+    .locator('html')
+    .evaluate((element) => element.classList.contains('dark'));
+  await page.goto('/en/#resume');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('#resume')).toBeInViewport();
+  await expect
+    .poll(() =>
+      page
+        .locator('html')
+        .evaluate((element) => element.classList.contains('dark')),
+    )
+    .toBe(dark);
+  await page.goto('/ru/#contact');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await expect(page.locator('#contact')).toBeInViewport();
+  for (const href of await page
+    .locator('a[href^="#"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')!))) {
+    await expect(page.locator(href)).toHaveCount(1);
+  }
+  expect(errors).toEqual([]);
 });
 
 test('language HTML carries metadata without executing JavaScript', async ({

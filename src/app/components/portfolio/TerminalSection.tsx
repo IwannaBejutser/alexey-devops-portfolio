@@ -27,6 +27,7 @@ export function TerminalSection({ lang }: { lang: 'en' | 'ru' }) {
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [completionIndex, setCompletionIndex] = useState(0);
   const completionPrefix = useRef<string | null>(null);
+  const historyDraft = useRef('');
   const inputRef = useRef<HTMLInputElement>(null);
   const isRu = lang === 'ru';
 
@@ -120,6 +121,7 @@ export function TerminalSection({ lang }: { lang: 'en' | 'ru' }) {
     setEntries((current) => [...current.slice(-5), output]);
     setValue('');
     setHistoryIndex(-1);
+    historyDraft.current = '';
     completionPrefix.current = null;
     setCompletionIndex(0);
   };
@@ -149,15 +151,22 @@ export function TerminalSection({ lang }: { lang: 'en' | 'ru' }) {
     }
     if (event.key === 'ArrowUp' && commands.length) {
       event.preventDefault();
+      completionPrefix.current = null;
+      setCompletionIndex(0);
+      if (historyIndex === -1) historyDraft.current = value;
       const next = Math.min(commands.length - 1, historyIndex + 1);
       setHistoryIndex(next);
       setValue(commands[commands.length - 1 - next]);
     }
     if (event.key === 'ArrowDown' && historyIndex >= 0) {
       event.preventDefault();
+      completionPrefix.current = null;
+      setCompletionIndex(0);
       const next = historyIndex - 1;
       setHistoryIndex(next);
-      setValue(next < 0 ? '' : commands[commands.length - 1 - next]);
+      setValue(
+        next < 0 ? historyDraft.current : commands[commands.length - 1 - next],
+      );
     }
   };
 
@@ -262,6 +271,7 @@ export function TerminalSection({ lang }: { lang: 'en' | 'ru' }) {
                 value={value}
                 onChange={(event) => {
                   setValue(event.target.value);
+                  setHistoryIndex(-1);
                   setCompletionIndex(0);
                   completionPrefix.current = null;
                 }}

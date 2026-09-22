@@ -17,6 +17,13 @@ import { NotFoundPage } from './components/portfolio/NotFoundPage';
 
 import { T, type Lang } from './content/portfolio';
 
+function readLanguage(): Lang {
+  if (typeof window === 'undefined') return 'en';
+  const pathLang = window.location.pathname.split('/')[1];
+  if (pathLang === 'ru' || pathLang === 'en') return pathLang;
+  return localStorage.getItem('alexey-lang') === 'ru' ? 'ru' : 'en';
+}
+
 // ── Helper Components ─────────────────────────────────────────────────────────
 // ── Main App ──────────────────────────────────────────────────────────────────
 export default function App() {
@@ -30,12 +37,7 @@ export default function App() {
       : 'light';
   });
 
-  const [lang, setLang] = useState<Lang>(() => {
-    if (typeof window === 'undefined') return 'en';
-    const pathLang = window.location.pathname.split('/')[1];
-    if (pathLang === 'ru' || pathLang === 'en') return pathLang;
-    return localStorage.getItem('alexey-lang') === 'ru' ? 'ru' : 'en';
-  });
+  const [lang, setLang] = useState<Lang>(readLanguage);
 
   const [scrolled, setScrolled] = useState(false);
   const [activeNode, setActiveNode] = useState<{
@@ -57,11 +59,18 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem('alexey-lang', lang);
+    // Give the root history entry a language before any anchor navigation.
+    if (window.location.pathname === '/') {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `/${lang}/${window.location.search}${window.location.hash}`,
+      );
+    }
   }, [lang]);
 
   useEffect(() => {
-    const onPop = () =>
-      setLang(window.location.pathname.startsWith('/ru') ? 'ru' : 'en');
+    const onPop = () => setLang(readLanguage());
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -116,6 +125,9 @@ export default function App() {
 
   const scrollTo = (id: string) => {
     setMobileMenuOpen(false);
+    if (window.location.hash !== `#${id}`) {
+      window.history.pushState(null, '', `#${id}`);
+    }
     window.requestAnimationFrame(() => {
       document.getElementById(id)?.scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -128,7 +140,11 @@ export default function App() {
   const toggleTheme = () => setTheme((p) => (p === 'dark' ? 'light' : 'dark'));
   const toggleLang = () => {
     const next = lang === 'en' ? 'ru' : 'en';
-    window.history.pushState(null, '', `/${next}/${window.location.hash}`);
+    window.history.pushState(
+      null,
+      '',
+      `/${next}/${window.location.search}${window.location.hash}`,
+    );
     setLang(next);
   };
 

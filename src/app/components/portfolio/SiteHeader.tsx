@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
+import type { MouseEvent } from 'react';
 import { CloseIcon, MenuIcon, MoonIcon, SunIcon } from './Icons';
 
 interface HeaderCopy {
@@ -29,13 +30,26 @@ export function SiteHeader({
   onToggleMobile: () => void;
 }) {
   const navLabel = lang === 'ru' ? 'Основная навигация' : 'Primary navigation';
+  const navigate = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    event.preventDefault();
+    onNavigate(id);
+  };
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? 'border-b border-border bg-background/95 backdrop-blur-sm' : ''}`}
     >
       <div className="flex items-center justify-between px-6 py-4 md:px-10">
-        <button
-          onClick={() => onNavigate('hero')}
+        <a
+          href="#hero"
+          onClick={(event) => navigate(event, 'hero')}
           className="group flex min-h-11 items-center gap-2"
           aria-label={lang === 'ru' ? 'Наверх' : 'Back to top'}
         >
@@ -45,19 +59,20 @@ export function SiteHeader({
           <span className="font-mono text-[9px] tracking-[0.2em] text-muted-foreground transition-colors group-hover:text-[var(--brand)]">
             / {copy.logoSub}
           </span>
-        </button>
+        </a>
         <nav
           className="hidden items-center gap-7 md:flex"
           aria-label={navLabel}
         >
           {copy.nav.map((item) => (
-            <button
+            <a
               key={item.id}
-              onClick={() => onNavigate(item.id)}
-              className="min-h-11 px-1 font-mono text-[10px] tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
+              href={`#${item.id}`}
+              onClick={(event) => navigate(event, item.id)}
+              className="inline-flex min-h-11 items-center px-1 font-mono text-[10px] tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
             >
               {item.label}
-            </button>
+            </a>
           ))}
         </nav>
         <div className="flex items-center gap-4">
@@ -109,13 +124,14 @@ export function SiteHeader({
           >
             <div className="grid grid-cols-2 px-6 py-3">
               {copy.nav.map((item) => (
-                <button
+                <a
                   key={item.id}
-                  onClick={() => onNavigate(item.id)}
-                  className="min-h-11 py-3 text-left font-mono text-[10px] tracking-[0.14em] text-muted-foreground hover:text-foreground"
+                  href={`#${item.id}`}
+                  onClick={(event) => navigate(event, item.id)}
+                  className="inline-flex min-h-11 items-center py-3 text-left font-mono text-[10px] tracking-[0.14em] text-muted-foreground hover:text-foreground"
                 >
                   {item.label}
-                </button>
+                </a>
               ))}
             </div>
           </motion.nav>
